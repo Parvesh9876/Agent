@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEC Events Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <script src="https://unpkg.com/jspdf@latest/dist/jspdf.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary-bg': '#0F172A',
+                        'card-bg': '#1E293B',
+                        'accent': '#EA580C',
+                        'accent-hover': '#F97316',
+                        'primary-text': '#F1F5F9',
+                        'muted-text': '#94A3B8',
+                        'tag-green': '#10B981',
+                        'tag-blue': '#3B82F6',
+                        'tag-purple': '#8B5CF6',
+                        'tag-pink': '#EC4899',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'sans-serif';
+            background-color: #0F172A;
+            color: #F1F5F9;
+        }
+        .modal-backdrop {
+            background-color: rgba(0,0,0,0.7);
+            transition: opacity 0.3s ease-in-out;
+        }
+        .modal-content {
+            transition: transform 0.3s ease-in-out;
+        }
+        .hidden-modal {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .visible-modal {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .hidden-modal .modal-content {
+            transform: translateY(-50px);
+        }
+        .visible-modal .modal-content {
+            transform: translateY(0);
+        }
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* Custom scrollbar for modal */
+        .modal-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        .modal-content::-webkit-scrollbar-track {
+            background: #1E293B;
+        }
+        .modal-content::-webkit-scrollbar-thumb {
+            background-color: #475569;
+            border-radius: 10px;
+            border: 2px solid #1E293B;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div id="app">
+
+        <!-- Header -->
+        <header class="bg-primary-bg/80 backdrop-blur-sm sticky top-0 z-40">
+            <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+                <a href="#" class="flex items-center space-x-2">
+                    <div class="bg-accent rounded-md p-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    </div>
+                    <span class="text-xl font-bold text-primary-text">CEC Events Portal</span>
+                </a>
+                <div id="userNavLinks" class="hidden md:flex items-center space-x-6">
+                    <a href="#events" class="text-muted-text hover:text-primary-text transition">Events</a>
+                    <a href="#about" class="text-muted-text hover:text-primary-text transition">About</a>
+                    <a href="#contact" class="text-muted-text hover:text-primary-text transition">Contact</a>
+                </div>
+                <div id="userAuthLinks" class="flex items-center space-x-4">
+                    <button id="loginBtn" class="text-muted-text hover:text-primary-text transition">Login</button>
+                    <button id="signupBtn" class="bg-accent hover:bg-accent-hover text-white font-bold py-2 px-4 rounded-lg transition">Sign Up</button>
+                </div>
+                 <div id="adminAuthLinks" class="hidden items-center space-x-4">
+                    <span class="font-bold text-accent">Admin View</span>
+                    <button id="logoutBtn" class="bg-accent hover:bg-accent-hover text-white font-bold py-2 px-4 rounded-lg transition">Logout</button>
+                </div>
+            </nav>
+        </header>
+
+        <main id="mainContent">
+            <!-- Hero Section -->
+            <section id="home" class="relative min-h-[60vh] md:min-h-[80vh] flex items-center justify-center text-center overflow-hidden">
+                <div class="absolute inset-0 bg-primary-bg opacity-50 z-10"></div>
+                <div class="absolute inset-0 z-0">
+                     <div class="absolute inset-0 bg-gradient-to-t from-primary-bg via-primary-bg/50 to-transparent"></div>
+                     <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-accent/10 rounded-full filter blur-3xl animate-pulse"></div>
+                     <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-tag-blue/10 rounded-full filter blur-3xl animate-pulse animation-delay-4000"></div>
+                </div>
+
+                <div class="relative z-20 px-6">
+                    <div class="flex justify-center items-center space-x-4 mb-4">
+                        <div class="p-3 bg-card-bg/50 rounded-lg"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-accent"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
+                        <div class="p-3 bg-card-bg/50 rounded-lg"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-accent"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div>
+                         <div class="p-3 bg-card-bg/50 rounded-lg"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-accent"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg></div>
+                    </div>
+                    <h1 class="text-4xl md:text-6xl font-extrabold text-primary-text mb-4 leading-tight">Discover Upcoming</h1>
+                    <p class="text-lg md:text-xl text-muted-text max-w-3xl mx-auto">Stay updated with workshops, hackathons, and fests. Join your community and never miss an opportunity to learn and grow.</p>
+                    <div class="mt-8 flex justify-center items-center space-x-4">
+                        <a href="#events" class="bg-accent hover:bg-accent-hover text-white font-bold py-3 px-6 rounded-lg transition text-lg">View Events</a>
+                        <div class="text-muted-text flex items-center">
+                            <span class="relative flex h-3 w-3 mr-2">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tag-green opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-tag-green"></span>
+                            </span>
+                            Live events updating
+                        </div>
+                    </div>
+                    <a href="#events" class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted-text w-8 h-8"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Events Section -->
+            <section id="events" class="py-20 bg-primary-bg reveal">
+                <div class="container mx-auto px-6">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl md:text-4xl font-bold text-primary-text">Upcoming Events</h2>
+                        <p class="text-muted-text mt-2 max-w-2xl mx-auto">Join exciting events across different departments and expand your horizons.</p>
+                        <div class="mt-4 w-24 h-1 bg-accent mx-auto rounded-full"></div>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="mb-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <select id="categoryFilter" class="w-full bg-card-bg border border-slate-700 rounded-lg p-3 text-primary-text focus:ring-2 focus:ring-accent focus:outline-none">
+                            <option value="">All Categories</option>
+                            <option value="Tech">Tech</option>
+                            <option value="Gaming">Gaming</option>
+                            <option value="Design">Design</option>
+                            <option value="Business">Business</option>
+                        </select>
+                        <select id="departmentFilter" class="w-full bg-card-bg border border-slate-700 rounded-lg p-3 text-primary-text focus:ring-2 focus:ring-accent focus:outline-none">
+                            <option value="">All Departments</option>
+                            <option value="CSE">Computer Science</option>
+                            <option value="ECE">Electronics</option>
+                            <option value="ME">Mechanical</option>
+                            <option value="BT">Biotechnology</option>
+                        </select>
+                         <input type="date" id="dateFilter" class="w-full bg-card-bg border border-slate-700 rounded-lg p-3 text-primary-text focus:ring-2 focus:ring-accent focus:outline-none" style="color-scheme: dark;">
+                        <select id="priceFilter" class="w-full bg-card-bg border border-slate-700 rounded-lg p-3 text-primary-text focus:ring-2 focus:ring-accent focus:outline-none">
+                            <option value="">All Prices</option>
+                            <option value="free">Free</option>
+                            <option value="paid">Paid</option>
+                        </select>
+                    </div>
+
+                    <div id="eventList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Event cards will be injected here by JavaScript -->
+                    </div>
+                     <div id="noResults" class="text-center py-12 text-muted-text hidden">
+                         <h3 class="text-2xl font-bold text-primary-text">No Events Found</h3>
+                         <p>Try adjusting your filters or check back later!</p>
+                     </div>
+                </div>
+            </section>
+
+             <!-- About Section -->
+            <section id="about" class="py-20 reveal">
+                <div class="container mx-auto px-6">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl md:text-4xl font-bold text-primary-text">About Events</h2>
+                        <p class="text-muted-text mt-2 max-w-2xl mx-auto">Your gateway to discovering and participating in the most exciting events across all college departments.</p>
+                        <div class="mt-4 w-24 h-1 bg-accent mx-auto rounded-full"></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+                        <!-- Mission -->
+                        <div class="bg-card-bg p-8 rounded-lg">
+                            <div class="inline-block p-4 bg-accent/20 text-accent rounded-lg mb-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-primary-text mb-2">Our Mission</h3>
+                            <p class="text-muted-text">To connect students with exciting opportunities and foster a vibrant campus community through engaging departmental events.</p>
+                        </div>
+                        <!-- Community Driven -->
+                        <div class="bg-card-bg p-8 rounded-lg">
+                            <div class="inline-block p-4 bg-accent/20 text-accent rounded-lg mb-4">
+                               <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-primary-text mb-2">Community Driven</h3>
+                            <p class="text-muted-text">Built by students, for students. We understand what makes college events meaningful and impactful.</p>
+                        </div>
+                        <!-- Excellence -->
+                        <div class="bg-card-bg p-8 rounded-lg">
+                            <div class="inline-block p-4 bg-accent/20 text-accent rounded-lg mb-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-primary-text mb-2">Excellence</h3>
+                            <p class="text-muted-text">We partner with departments to bring you high-quality workshops, competitions, and cultural events.</p>
+                        </div>
+                        <!-- Innovation -->
+                        <div class="bg-card-bg p-8 rounded-lg">
+                            <div class="inline-block p-4 bg-accent/20 text-accent rounded-lg mb-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-primary-text mb-2">Innovation</h3>
+                            <p class="text-muted-text">Stay ahead with cutting-edge events covering the latest trends in technology, arts, and sciences.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+             <!-- Contact Section -->
+            <section id="contact" class="py-20 bg-card-bg/50 reveal">
+                <div class="container mx-auto px-6">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl md:text-4xl font-bold text-primary-text">Get in Touch</h2>
+                        <p class="text-muted-text mt-2">Have questions about events or want to organize one? We're here to help.</p>
+                         <div class="mt-4 w-24 h-1 bg-accent mx-auto rounded-full"></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+                        <!-- Contact Info -->
+                        <div class="space-y-6">
+                            <h3 class="text-2xl font-bold">Contact Information</h3>
+                             <div class="flex items-start space-x-4">
+                                 <div class="p-3 bg-accent/20 text-accent rounded-lg mt-1"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg></div>
+                                 <div>
+                                     <h4 class="font-bold text-primary-text">Email</h4>
+                                     <p class="text-muted-text">events@cgc.edu.in</p>
+                                 </div>
+                             </div>
+                            <div class="flex items-start space-x-4">
+                                <div class="p-3 bg-accent/20 text-accent rounded-lg mt-1"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></div>
+                                <div>
+                                    <h4 class="font-bold text-primary-text">Phone</h4>
+                                    <p class="text-muted-text">+91 00000 00000</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-4">
+                                <div class="p-3 bg-accent/20 text-accent rounded-lg mt-1"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg></div>
+                                <div>
+                                    <h4 class="font-bold text-primary-text">Address</h4>
+                                    <p class="text-muted-text">Block3, cgc, landran</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-4">
+                                <div class="p-3 bg-accent/20 text-accent rounded-lg mt-1"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+                                <div>
+                                    <h4 class="font-bold text-primary-text">Office Hours</h4>
+                                    <p class="text-muted-text">Monday - Friday: 9:15 AM - 4:30 PM</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Contact Form -->
+                        <form class="space-y-4">
+                             <h3 class="text-2xl font-bold">Send us a Message</h3>
+                            <div>
+                                <label for="name" class="block mb-2 text-sm font-medium text-muted-text">Your Name</label>
+                                <input type="text" id="name" class="bg-card-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" placeholder="Your full name" required>
+                            </div>
+                            <div>
+                                <label for="email" class="block mb-2 text-sm font-medium text-muted-text">Your Email</label>
+                                <input type="email" id="email" class="bg-card-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" placeholder="your.email@example.com" required>
+                            </div>
+                            <div>
+                                <label for="message" class="block mb-2 text-sm font-medium text-muted-text">Message</label>
+                                <textarea id="message" rows="4" class="block p-2.5 w-full text-sm text-primary-text bg-card-bg rounded-lg border border-slate-700 focus:ring-accent focus:border-accent" placeholder="Tell us how we can help..."></textarea>
+                            </div>
+                            <button type="submit" class="w-full text-white bg-accent hover:bg-accent-hover focus:ring-4 focus:outline-none focus:ring-orange-300 font-medium rounded-lg text-sm px-5 py-3 text-center">Send Message</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Event Detail Section (Initially Hidden) -->
+        <section id="eventDetailSection" class="hidden py-20 bg-primary-bg">
+            <div class="container mx-auto px-6">
+                <button id="backToEventsBtn" class="mb-8 inline-flex items-center text-accent hover:text-accent-hover transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="m15 18-6-6 6-6"/></svg>
+                    Back to Events
+                </button>
+
+                <div class="bg-card-bg p-8 md:p-12 rounded-2xl border border-slate-800 grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Left Side: Details -->
+                    <div class="lg:col-span-2">
+                        <div class="flex flex-wrap items-center gap-4 mb-4">
+                            <span id="detailCategory" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full"></span>
+                            <div id="detailPrice" class="text-sm font-bold px-3 py-1 rounded-full"></div>
+                        </div>
+                        <h1 id="detailTitle" class="text-4xl font-bold text-primary-text mb-4"></h1>
+                        <p id="detailDescription" class="text-muted-text text-lg leading-relaxed"></p>
+
+                        <div class="mt-8 border-t border-slate-700 pt-6 space-y-4">
+                            <div class="flex items-center text-primary-text">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3 text-accent"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                <strong class="w-24">Date:</strong>
+                                <span id="detailDate"></span>
+                            </div>
+                            <div class="flex items-center text-primary-text">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3 text-accent"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                <strong class="w-24">Time:</strong>
+                                <span id="detailTime"></span>
+                            </div>
+                            <div class="flex items-center text-primary-text">
+                               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3 text-accent"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                <strong class="w-24">Location:</strong>
+                                <span id="detailLocation"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Right Side: QR Code and Register Button -->
+                    <div class="flex flex-col items-center justify-center bg-primary-bg p-6 rounded-lg border border-slate-700">
+                        <h3 class="text-lg font-bold text-primary-text mb-4">Scan to Share Event</h3>
+                        <canvas id="qrCodeCanvas" class="rounded-lg"></canvas>
+                        <button id="registerBtnDetail" class="mt-6 w-full bg-accent hover:bg-accent-hover text-white font-bold py-3 px-4 rounded-lg transition-all duration-300">Register Now</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Admin Dashboard Section (Initially Hidden) -->
+        <section id="adminDashboardSection" class="hidden py-20 bg-primary-bg">
+            <div class="container mx-auto px-6">
+                <div class="flex justify-between items-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-primary-text">Admin Dashboard</h2>
+                    <button id="addNewEventBtn" class="bg-accent hover:bg-accent-hover text-white font-bold py-2 px-6 rounded-lg transition">Add New Event</button>
+                </div>
+
+                <!-- Event Management Table -->
+                <div class="bg-card-bg rounded-lg border border-slate-800 overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-900/50">
+                            <tr>
+                                <th class="p-4 font-bold">Title</th>
+                                <th class="p-4 font-bold">Category</th>
+                                <th class="p-4 font-bold">Date</th>
+                                <th class="p-4 font-bold">Price</th>
+                                <th class="p-4 font-bold">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminEventTableBody">
+                            <!-- Admin event rows will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Footer -->
+        <footer id="footer" class="bg-primary-bg border-t border-slate-800">
+            <div class="container mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="col-span-1 md:col-span-2">
+                    <a href="#" class="flex items-center space-x-2 mb-4">
+                         <div class="bg-accent rounded-md p-2">
+                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                         </div>
+                        <span class="text-xl font-bold text-primary-text">CEC Events Portal</span>
+                    </a>
+                    <p class="text-muted-text max-w-sm">Connecting students with opportunities, fostering community, and building the future through engaging events.</p>
+                     <div class="flex space-x-4 mt-6">
+                         <a href="#" class="text-muted-text hover:text-accent transition"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35C.59 0 0 .59 0 1.325v21.35C0 23.41.59 24 1.325 24H12.82v-9.29H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.735 0 1.325-.59 1.325-1.325V1.325C24 .59 23.41 0 22.675 0z"></path></svg></a>
+                         <a href="#" class="text-muted-text hover:text-accent transition"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.223.085c.645 1.956 2.523 3.379 4.752 3.424a9.866 9.866 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"></path></svg></a>
+                         <a href="#" class="text-muted-text hover:text-accent transition"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.784.305-1.48.77-2.175 1.465C1.27 2.805.8 3.5.5 4.285.2 5.065 0 5.94 0 7.235 0 8.52.015 8.933.072 10.213c.058 1.28.26 2.15.56 2.913.305.784.77 1.48 1.465 2.175.695.695 1.39 1.16 2.175 1.465.763.3 1.633.5 2.913.56 1.28.058 1.693.072 4.948.072s3.668-.015 4.948-.072c1.28-.058 2.15-.26 2.913-.56.784-.305 1.48-.77 2.175-1.465.695-.695 1.16-1.39 1.465-2.175.3-.763.5-1.633.56-2.913.058-1.28.072-1.693.072-4.948s-.015-3.668-.072-4.948c-.058-1.28-.26-2.15-.56-2.913-.305-.784-.77-1.48-1.465-2.175C21.2.8 20.5.33 19.715.03 18.935.235 18.06 0 16.765 0 15.48 0 15.067.015 12 0zm0 2.16c3.203 0 3.585.016 4.85.07 1.17.055 1.805.248 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.056 1.265.07 1.646.07 4.85s-.015 3.585-.07 4.85c-.055 1.17-.248 1.805-.413 2.227-.217.562-.477.96-.896 1.382-.42.419-.82.679-1.382.896-.421.164-1.057.36-2.227.413-1.265.056-1.646.07-4.85.07s-3.585-.015-4.85-.07c-1.17-.055-1.805-.248-2.227-.413-.562-.217-.96-.477-1.382-.896-.42-.42-.679-.82-1.381-.896-.165-.421-.36-1.057-.413-2.227-.056-1.265-.07-1.646-.07-4.85s.015-3.585.07-4.85c.055-1.17.248-1.805.413-2.227.217-.562.477.96.896-1.382.42-.419.819-.679 1.381-.896.422-.165 1.057-.36 2.227-.413C8.415 2.176 8.797 2.16 12 2.16zm0 9.04c-2.404 0-4.357-1.953-4.357-4.357s1.953-4.357 4.357-4.357 4.357 1.953 4.357 4.357-1.953 4.357-4.357 4.357zm0-7.143c-1.54 0-2.786 1.246-2.786 2.786s1.246 2.786 2.786 2.786 2.786-1.246 2.786-2.786-1.246-2.786-2.786-2.786zm6.406-2.305c-.777 0-1.406.63-1.406 1.406s.63 1.406 1.406 1.406c.777 0 1.406-.63 1.406-1.406s-.63-1.406-1.406-1.406z"></path></svg></a>
+                         <a href="#" class="text-muted-text hover:text-accent transition"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M23.994 24v-.001H24v-8.802c0-4.306-.927-7.623-5.961-7.623-2.42 0-4.044 1.328-4.707 2.587h-.07V7.976H8.489v16.023h4.97v-7.934c0-2.089.396-4.109 2.983-4.109 2.549 0 2.587 2.384 2.587 4.243v7.801h4.965zM.396 7.977h4.976V24H.396zM2.882 0C1.291 0 0 1.291 0 2.882s1.291 2.909 2.882 2.909 2.882-1.318 2.882-2.909S4.472 0 2.882 0z"></path></svg></a>
+                     </div>
+                </div>
+                <div>
+                    <h4 class="font-bold text-primary-text mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#events" class="text-muted-text hover:text-accent transition">Events</a></li>
+                        <li><a href="#about" class="text-muted-text hover:text-accent transition">About</a></li>
+                        <li><a href="#contact" class="text-muted-text hover:text-accent transition">Contact</a></li>
+                        <li><a href="#" class="text-muted-text hover:text-accent transition">Help Center</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-primary-text mb-4">Departments</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-muted-text hover:text-accent transition">Computer Science</a></li>
+                        <li><a href="#" class="text-muted-text hover:text-accent transition">Electronics</a></li>
+                        <li><a href="#" class="text-muted-text hover:text-accent transition">Mechanical</a></li>
+                        <li><a href="#" class="text-muted-text hover:text-accent transition">Biotechnology</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="container mx-auto px-6 py-4 border-t border-slate-800 text-center text-muted-text text-sm flex flex-col md:flex-row justify-between">
+                <p>&copy; 2025 CGC Events. All rights reserved.</p>
+                <div class="space-x-4 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-primary-text">Privacy Policy</a>
+                    <a href="#" class="hover:text-primary-text">Terms of Service</a>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Chatbot Widget -->
+        <button class="fixed bottom-8 right-8 bg-accent hover:bg-accent-hover text-white w-16 h-16 rounded-full shadow-lg flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"></path></svg>
+        </button>
+
+        <!-- Login Modal -->
+        <div id="loginModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 hidden-modal">
+            <div class="modal-content bg-card-bg w-full max-w-md p-8 rounded-2xl shadow-2xl border border-slate-700">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-primary-text">Login</h2>
+                    <button id="closeLoginBtn" class="text-muted-text hover:text-primary-text">&times;</button>
+                </div>
+                <form id="loginForm" class="space-y-4">
+                     <div>
+                         <label for="loginEmail" class="block mb-2 text-sm font-medium text-muted-text">Email</label>
+                         <input type="email" id="loginEmail" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" placeholder="Enter your email" required>
+                     </div>
+                     <div>
+                         <label for="loginPassword" class="block mb-2 text-sm font-medium text-muted-text">Password</label>
+                         <input type="password" id="loginPassword" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" placeholder="Enter your password" required>
+                     </div>
+                    <div class="p-4 bg-slate-900/50 border border-accent/20 rounded-lg text-sm text-muted-text">
+                        <p class="font-bold text-primary-text mb-1">Admin Login:</p>
+                        <p>Email: <span class="text-accent">event@gmail.com</span></p>
+                        <p>Password: <span class="text-accent">1234</span></p>
+                    </div>
+                    <button type="submit" class="w-full text-white bg-accent hover:bg-accent-hover font-medium rounded-lg text-sm px-5 py-3 text-center">Login</button>
+                    <div class="text-sm text-center">
+                        <a href="#" class="font-medium text-accent hover:underline">Forgot your password?</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sign Up Modal -->
+        <div id="signupModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 hidden-modal">
+            <div class="modal-content bg-card-bg w-full max-w-md p-8 rounded-2xl shadow-2xl border border-slate-700">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-primary-text">Sign Up</h2>
+                    <button id="closeSignupBtn" class="text-muted-text hover:text-primary-text">&times;</button>
+                </div>
+                 <form class="space-y-4">
+                     <div>
+                         <label for="signupName" class="block mb-2 text-sm font-medium text-muted-text">Full Name</label>
+                         <input type="text" id="signupName" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" placeholder="Enter your full name" required>
+                     </div>
+                     <div>
+                         <label for="signupEmail" class="block mb-2 text-sm font-medium text-muted-text">Email</label>
+                         <input type="email" id="signupEmail" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" placeholder="Enter your email" required>
+                     </div>
+                     <div>
+                         <label for="signupPassword" class="block mb-2 text-sm font-medium text-muted-text">Password</label>
+                         <input type="password" id="signupPassword" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" placeholder="Create a password" required>
+                     </div>
+                     <div>
+                         <label for="confirmPassword" class="block mb-2 text-sm font-medium text-muted-text">Confirm Password</label>
+                         <input type="password" id="confirmPassword" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" placeholder="Confirm your password" required>
+                     </div>
+                    <button type="submit" class="w-full text-white bg-accent hover:bg-accent-hover font-medium rounded-lg text-sm px-5 py-3 text-center">Create Account</button>
+                     <p class="text-xs text-muted-text text-center">By signing up, you agree to our <a href="#" class="text-accent hover:underline">Terms of Service</a>.</p>
+                 </form>
+            </div>
+        </div>
+        
+        <!-- Registration Modal -->
+        <div id="registrationModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 hidden-modal">
+            <div class="modal-content bg-card-bg w-full max-w-md p-8 rounded-2xl shadow-2xl border border-slate-700">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-primary-text">Event Registration</h2>
+                    <button id="closeRegistrationBtn" class="text-muted-text hover:text-primary-text">&times;</button>
+                </div>
+                <form id="registrationForm" class="space-y-4">
+                    <div>
+                        <label for="regName" class="block mb-2 text-sm font-medium text-muted-text">Full Name</label>
+                        <input type="text" id="regName" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" placeholder="Enter your full name" required>
+                    </div>
+                    <div>
+                        <label for="regEmail" class="block mb-2 text-sm font-medium text-muted-text">Email</label>
+                        <input type="email" id="regEmail" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" placeholder="Enter your email" required>
+                    </div>
+                    <div>
+                        <label for="regPhone" class="block mb-2 text-sm font-medium text-muted-text">Phone Number</label>
+                        <input type="tel" id="regPhone" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" placeholder="Enter your phone number" required>
+                    </div>
+                    <div>
+                        <label for="regCollege" class="block mb-2 text-sm font-medium text-muted-text">College/University</label>
+                        <input type="text" id="regCollege" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" placeholder="Enter your college name" required>
+                    </div>
+                    <button type="submit" class="w-full text-white bg-accent hover:bg-accent-hover font-medium rounded-lg text-sm px-5 py-3 text-center">Submit Registration</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Add/Edit Event Modal -->
+        <div id="addEditEventModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 hidden-modal">
+            <div class="modal-content bg-card-bg w-full max-w-lg p-6 rounded-2xl shadow-2xl border border-slate-700 max-h-[90vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-4 sticky top-0 bg-card-bg py-4 border-b border-slate-700 px-1">
+                    <h2 id="modalTitle" class="text-2xl font-bold text-primary-text">Add New Event</h2>
+                    <button id="closeAddEditModalBtn" class="text-muted-text hover:text-primary-text text-3xl">&times;</button>
+                </div>
+                <form id="addEditEventForm" class="space-y-4 pt-2">
+                    <input type="hidden" id="eventId">
+                    <div>
+                        <label for="eventTitle" class="block mb-2 text-sm font-medium text-muted-text">Event Title</label>
+                        <input type="text" id="eventTitle" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" required>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="eventCategory" class="block mb-2 text-sm font-medium text-muted-text">Category</label>
+                            <select id="eventCategory" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" required>
+                                <option>Tech</option>
+                                <option>Gaming</option>
+                                <option>Design</option>
+                                <option>Business</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="eventDepartment" class="block mb-2 text-sm font-medium text-muted-text">Department</label>
+                             <select id="eventDepartment" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" required>
+                                <option>CSE</option>
+                                <option>ECE</option>
+                                <option>ME</option>
+                                <option>BT</option>
+                            </select>
+                        </div>
+                    </div>
+                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="eventDate" class="block mb-2 text-sm font-medium text-muted-text">Date</label>
+                            <input type="date" id="eventDate" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" style="color-scheme: dark;" required>
+                        </div>
+                        <div>
+                            <label for="eventTime" class="block mb-2 text-sm font-medium text-muted-text">Time</label>
+                            <input type="time" id="eventTime" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" style="color-scheme: dark;" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="eventLocation" class="block mb-2 text-sm font-medium text-muted-text">Location</label>
+                        <input type="text" id="eventLocation" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" required>
+                    </div>
+                     <div>
+                        <label for="eventPrice" class="block mb-2 text-sm font-medium text-muted-text">Price (Enter 0 for free)</label>
+                        <input type="number" id="eventPrice" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" required>
+                    </div>
+                    <div>
+                        <label for="eventDescription" class="block mb-2 text-sm font-medium text-muted-text">Description</label>
+                        <textarea id="eventDescription" rows="4" class="bg-primary-bg border border-slate-700 text-primary-text text-sm rounded-lg focus:ring-accent focus:border-accent block w-full p-2.5" required></textarea>
+                    </div>
+                    <button type="submit" class="w-full text-white bg-accent hover:bg-accent-hover font-medium rounded-lg text-sm px-5 py-3 text-center">Save Event</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Success Message -->
+        <div id="successMessage" class="hidden fixed top-5 right-5 bg-tag-green text-white py-3 px-5 rounded-lg shadow-lg flex items-center z-50">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <span>Registration successful! Redirecting...</span>
+        </div>
+
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // Mock data for events
+        let mockEvents = [
+            { id: 1, title: 'AI & Machine Learning Workshop', category: 'Tech', department: 'CSE', date: '2025-10-15', time: '10:00', location: 'Computer Lab 301', price: 299, description: 'Deep dive into modern AI techniques and hands-on machine learning projects with industry experts. This workshop covers everything from foundational concepts to advanced neural networks.' },
+            { id: 2, title: 'Robotics Innovation Challenge', category: 'Gaming', department: 'ECE', date: '2025-11-22', time: '09:00', location: 'Engineering Workshop', price: 499, description: 'Build and program autonomous robots in teams. Compete for prizes and showcase your creativity in this high-stakes engineering showdown.' },
+            { id: 3, title: 'Cultural Fest 2025 - "Harmony"', category: 'Design', department: 'ME', date: '2025-12-05', time: '18:00', location: 'Main Auditorium', price: 0, description: 'Celebrate diversity through music, dance, drama, and art. An evening of spectacular performances open to all departments and students.' },
+            { id: 4, title: 'Startup Pitch Competition', category: 'Business', department: 'CSE', date: '2026-01-10', time: '14:00', location: 'Business Center Hall', price: 199, description: 'Present your innovative business ideas to venture capitalists and win funding for your startup. Mentorship sessions included.' },
+            { id: 5, title: 'Ethical Hacking Bootcamp', category: 'Tech', department: 'CSE', date: '2025-10-25', time: '09:30', location: 'Cyber Security Lab', price: 599, description: 'Learn the fundamentals of ethical hacking and penetration testing from certified professionals. A 3-day intensive bootcamp.' },
+            { id: 6, title: 'Bio-Innovate Symposium', category: 'Business', department: 'BT', date: '2025-11-08', time: '11:00', location: 'Biotech Seminar Hall', price: 0, description: 'Explore the latest advancements in biotechnology and their commercial applications, featuring talks from leading researchers.' }
+        ];
+
+        // --- DOM Elements ---
+        const eventList = document.getElementById('eventList');
+        const noResults = document.getElementById('noResults');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const departmentFilter = document.getElementById('departmentFilter');
+        const dateFilter = document.getElementById('dateFilter');
+        const priceFilter = document.getElementById('priceFilter');
+        
+        const mainContent = document.getElementById('mainContent');
+        const eventDetailSection = document.getElementById('eventDetailSection');
+        const backToEventsBtn = document.getElementById('backToEventsBtn');
+        const footer = document.getElementById('footer');
+        
+        const adminDashboardSection = document.getElementById('adminDashboardSection');
+        const adminEventTableBody = document.getElementById('adminEventTableBody');
+        
+        const categoryColors = {
+            'Tech': 'bg-tag-blue/20 text-tag-blue',
+            'Gaming': 'bg-tag-purple/20 text-tag-purple',
+            'Design': 'bg-tag-pink/20 text-tag-pink',
+            'Business': 'bg-yellow-500/20 text-yellow-400',
+        };
+
+        // --- User View Functions ---
+        function renderEvents(events) {
+            eventList.innerHTML = '';
+            if (events.length === 0) {
+                noResults.classList.remove('hidden');
+                return;
+            }
+            noResults.classList.add('hidden');
+
+            events.forEach(event => {
+                const priceTag = event.price === 0 ? `<div class="bg-tag-green text-white text-sm font-bold px-3 py-1 rounded-full">Free</div>` : `<div class="bg-slate-700 text-primary-text text-sm font-bold px-3 py-1 rounded-full">₹${event.price}</div>`;
+                const categoryClass = categoryColors[event.category] || 'bg-gray-500/20 text-gray-300';
+
+                const card = `
+                <div data-event-id="${event.id}" class="cursor-pointer bg-card-bg rounded-2xl overflow-hidden border border-slate-800 transform hover:-translate-y-2 transition-transform duration-300 shadow-lg hover:shadow-accent/20">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                           <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full ${categoryClass}">${event.category}</span>
+                            ${priceTag}
+                        </div>
+                        <h3 class="text-2xl font-bold text-primary-text mb-2">${event.title}</h3>
+                        <p class="text-muted-text mb-6 h-20 overflow-hidden text-ellipsis">${event.description}</p>
+                        <div class="space-y-3 text-muted-text text-sm">
+                             <div class="flex items-center">
+                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2 text-accent"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                 <span>${new Date(event.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                             </div>
+                              <div class="flex items-center">
+                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2 text-accent"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                 <span>${event.time}</span>
+                             </div>
+                            <div class="flex items-center">
+                               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2 text-accent"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                 <span>${event.location}</span>
+                            </div>
+                        </div>
+                        <button class="mt-6 w-full bg-accent hover:bg-accent-hover text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 pointer-events-none">View Details</button>
+                    </div>
+                </div>
+                `;
+                eventList.innerHTML += card;
+            });
+        }
+        
+        function showEventDetail(eventId) {
+            const event = mockEvents.find(e => e.id === parseInt(eventId));
+            if (!event) return;
+
+            document.getElementById('detailTitle').textContent = event.title;
+            document.getElementById('detailDescription').textContent = event.description;
+            document.getElementById('detailDate').textContent = new Date(event.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('detailTime').textContent = event.time;
+            document.getElementById('detailLocation').textContent = event.location;
+
+            const detailCategory = document.getElementById('detailCategory');
+            detailCategory.textContent = event.category;
+            detailCategory.className = `text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full ${categoryColors[event.category] || 'bg-gray-500/20 text-gray-300'}`;
+
+            const detailPrice = document.getElementById('detailPrice');
+            if (event.price === 0) {
+                detailPrice.textContent = 'Free';
+                detailPrice.className = 'bg-tag-green text-white text-sm font-bold px-3 py-1 rounded-full';
+            } else {
+                detailPrice.textContent = `₹${event.price}`;
+                detailPrice.className = 'bg-slate-700 text-primary-text text-sm font-bold px-3 py-1 rounded-full';
+            }
+            
+            new QRious({
+                element: document.getElementById('qrCodeCanvas'),
+                value: `Event: ${event.title}\nDate: ${event.date}\nLocation: ${event.location}`,
+                size: 200,
+                background: '#F1F5F9',
+                foreground: '#0F172A',
+                level: 'H'
+            });
+
+            mainContent.classList.add('hidden');
+            footer.classList.add('hidden');
+            adminDashboardSection.classList.add('hidden');
+            eventDetailSection.classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function showMainContent() {
+            eventDetailSection.classList.add('hidden');
+            adminDashboardSection.classList.add('hidden');
+            mainContent.classList.remove('hidden');
+            footer.classList.remove('hidden');
+        }
+
+        function filterEvents() {
+            let filteredEvents = [...mockEvents];
+            const category = categoryFilter.value;
+            if (category) filteredEvents = filteredEvents.filter(event => event.category === category);
+            const department = departmentFilter.value;
+            if (department) filteredEvents = filteredEvents.filter(event => event.department === department);
+            const date = dateFilter.value;
+            if (date) filteredEvents = filteredEvents.filter(event => event.date === date);
+            const price = priceFilter.value;
+            if (price === 'free') filteredEvents = filteredEvents.filter(event => event.price === 0);
+            else if (price === 'paid') filteredEvents = filteredEvents.filter(event => event.price > 0);
+            renderEvents(filteredEvents);
+        }
+
+        // --- Admin View Functions ---
+        function renderAdminTable() {
+            adminEventTableBody.innerHTML = '';
+            mockEvents.forEach(event => {
+                const row = `
+                    <tr class="border-b border-slate-800">
+                        <td class="p-4">${event.title}</td>
+                        <td class="p-4">${event.category}</td>
+                        <td class="p-4">${event.date}</td>
+                        <td class="p-4">${event.price === 0 ? 'Free' : `₹${event.price}`}</td>
+                        <td class="p-4 flex space-x-2">
+                            <button data-event-id="${event.id}" class="edit-btn text-blue-400 hover:text-blue-300">Edit</button>
+                            <button data-event-id="${event.id}" class="delete-btn text-red-400 hover:text-red-300">Delete</button>
+                        </td>
+                    </tr>
+                `;
+                adminEventTableBody.innerHTML += row;
+            });
+        }
+        
+        function openAddEditModal(event = null) {
+            const modal = document.getElementById('addEditEventModal');
+            const form = document.getElementById('addEditEventForm');
+            form.reset();
+            document.getElementById('modalTitle').textContent = event ? 'Edit Event' : 'Add New Event';
+            
+            if (event) {
+                document.getElementById('eventId').value = event.id;
+                document.getElementById('eventTitle').value = event.title;
+                document.getElementById('eventCategory').value = event.category;
+                document.getElementById('eventDepartment').value = event.department;
+                document.getElementById('eventDate').value = event.date;
+                document.getElementById('eventTime').value = event.time;
+                document.getElementById('eventLocation').value = event.location;
+                document.getElementById('eventPrice').value = event.price;
+                document.getElementById('eventDescription').value = event.description;
+            } else {
+                 document.getElementById('eventId').value = '';
+            }
+            
+            showModal(modal);
+        }
+
+        // --- Modal & General Logic ---
+        const modals = {
+            login: document.getElementById('loginModal'),
+            signup: document.getElementById('signupModal'),
+            registration: document.getElementById('registrationModal'),
+            addEdit: document.getElementById('addEditEventModal')
+        };
+        
+        function showModal(modal) {
+            modal.classList.remove('hidden-modal');
+            modal.classList.add('visible-modal');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideModal(modal) {
+            modal.classList.add('hidden-modal');
+            modal.classList.remove('visible-modal');
+             if (!Object.values(modals).some(m => m.classList.contains('visible-modal'))) {
+                document.body.style.overflow = '';
+            }
+        }
+        
+        // --- Event Listeners ---
+        document.getElementById('loginBtn').addEventListener('click', () => showModal(modals.login));
+        document.getElementById('signupBtn').addEventListener('click', () => showModal(modals.signup));
+        document.getElementById('registerBtnDetail').addEventListener('click', () => showModal(modals.registration));
+        document.getElementById('addNewEventBtn').addEventListener('click', () => openAddEditModal());
+
+        document.getElementById('closeLoginBtn').addEventListener('click', () => hideModal(modals.login));
+        document.getElementById('closeSignupBtn').addEventListener('click', () => hideModal(modals.signup));
+        document.getElementById('closeRegistrationBtn').addEventListener('click', () => hideModal(modals.registration));
+        document.getElementById('closeAddEditModalBtn').addEventListener('click', () => hideModal(modals.addEdit));
+
+        Object.values(modals).forEach(modal => {
+            modal.addEventListener('click', e => {
+                if (e.target === modal) hideModal(modal);
+            });
+        });
+        
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const pass = document.getElementById('loginPassword').value;
+            if(email === 'event@gmail.com' && pass === '1234') {
+                hideModal(modals.login);
+                mainContent.classList.add('hidden');
+                eventDetailSection.classList.add('hidden');
+                footer.classList.add('hidden');
+                adminDashboardSection.classList.remove('hidden');
+                document.getElementById('userNavLinks').classList.add('hidden');
+                document.getElementById('userAuthLinks').classList.add('hidden');
+                document.getElementById('adminAuthLinks').classList.remove('hidden');
+                renderAdminTable();
+            } else {
+                alert('Incorrect credentials!');
+            }
+        });
+        
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            showMainContent();
+            document.getElementById('userNavLinks').classList.remove('hidden');
+            document.getElementById('userAuthLinks').classList.remove('hidden');
+            document.getElementById('adminAuthLinks').classList.add('hidden');
+        });
+
+        document.getElementById('registrationForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            hideModal(modals.registration);
+            const successMessage = document.getElementById('successMessage');
+            successMessage.classList.remove('hidden');
+            setTimeout(() => {
+                successMessage.classList.add('hidden');
+                showMainContent();
+            }, 3000);
+        });
+        
+        document.getElementById('addEditEventForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const eventId = document.getElementById('eventId').value;
+            const newEventData = {
+                title: document.getElementById('eventTitle').value,
+                category: document.getElementById('eventCategory').value,
+                department: document.getElementById('eventDepartment').value,
+                date: document.getElementById('eventDate').value,
+                time: document.getElementById('eventTime').value,
+                location: document.getElementById('eventLocation').value,
+                price: Number(document.getElementById('eventPrice').value),
+                description: document.getElementById('eventDescription').value,
+            };
+
+            if (eventId) { // Editing existing event
+                const eventIndex = mockEvents.findIndex(e => e.id === parseInt(eventId));
+                mockEvents[eventIndex] = { ...mockEvents[eventIndex], ...newEventData };
+            } else { // Adding new event
+                newEventData.id = Date.now(); // Simple unique ID
+                mockEvents.push(newEventData);
+            }
+            
+            hideModal(modals.addEdit);
+            renderAdminTable();
+            renderEvents(mockEvents);
+        });
+
+        adminEventTableBody.addEventListener('click', (e) => {
+            const eventId = e.target.dataset.eventId;
+            if (!eventId) return;
+
+            if (e.target.matches('.edit-btn')) {
+                const eventToEdit = mockEvents.find(event => event.id === parseInt(eventId));
+                openAddEditModal(eventToEdit);
+            } else if (e.target.matches('.delete-btn')) {
+                mockEvents = mockEvents.filter(event => event.id !== parseInt(eventId));
+                renderAdminTable();
+                renderEvents(mockEvents);
+            }
+        });
+        
+        eventList.addEventListener('click', (e) => {
+            const card = e.target.closest('[data-event-id]');
+            if (card) showEventDetail(card.dataset.eventId);
+        });
+
+        backToEventsBtn.addEventListener('click', showMainContent);
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "Escape") Object.values(modals).forEach(hideModal);
+        });
+
+        [categoryFilter, departmentFilter, dateFilter, priceFilter].forEach(filter => {
+            filter.addEventListener('change', filterEvents);
+        });
+        
+        filterEvents(); // Initial Render
+
+        // --- Scroll Reveal Animation ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    });
+    </script>
+
+</body>
+</html>
+
